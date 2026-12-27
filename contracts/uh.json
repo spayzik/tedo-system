@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "event_id": "u1",
+      "request_id": "REQ-001",
+      "revision": 1,
+      "kind": "payment",
+      "data": {
+        "status": "partial"
+      }
+    }
+  ],
+  "next_cursor": null
+}

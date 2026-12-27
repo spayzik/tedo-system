@@ -1,0 +1,7 @@
+[
+  {"system":"erp","org":"aq","scope":"erp-primary","mode":"off","mapping":{"protocol":"gateway"}},
+  {"system":"uh","org":"aq","scope":"uh-primary","mode":"off","mapping":{"protocol":"gateway"}},
+  {"system":"erp_uh","org":"aq","scope":"combined-primary","mode":"off","mapping":{"protocol":"gateway"}},
+  {"system":"do","org":"aq","scope":"workflow-primary","mode":"off","mapping":{"protocol":"gateway"}},
+  {"system":"diadoc","org":"aq","scope":"edo-primary","mode":"off","mapping":{"category":"Any.Inbound"}}
+]

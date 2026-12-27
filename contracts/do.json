@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "event_id": "d1",
+      "request_id": "REQ-001",
+      "revision": 1,
+      "kind": "document",
+      "data": {
+        "doc_id": "DOC-9",
+        "version": "2",
+        "title": "Спецификация № 3"
+      }
+    }
+  ],
+  "next_cursor": null
+}

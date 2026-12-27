@@ -1,0 +1,35 @@
+{
+  "items": [
+    {
+      "event_id": "e1",
+      "request_id": "REQ-001",
+      "revision": 1,
+      "kind": "request",
+      "data": {
+        "number": "ДМ-001",
+        "party_id": "V-102",
+        "party_name": "Учебные компоненты",
+        "initiator_id": "USR-001",
+        "purpose": "Модули для заказа",
+        "planned_on": "2027-01-21",
+        "registry_on": "2027-01-18",
+        "amount": "950000.01",
+        "currency": "RUB"
+      }
+    },
+    {
+      "event_id": "e2",
+      "request_id": "REQ-001",
+      "revision": 1,
+      "kind": "context",
+      "data": {
+        "item_id": "P-8",
+        "unit": "шт",
+        "volume": "600",
+        "need": "300",
+        "as_of": "2027-01-18"
+      }
+    }
+  ],
+  "next_cursor": "page-2"
+}

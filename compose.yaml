@@ -1,0 +1,103 @@
+name: tedo-system
+x-server: &server
+  image: tedo-system:1.0.1
+  build: .
+  restart: unless-stopped
+  environment: &env
+    PGDATABASE: fc
+    PGUSER: fin_app
+    PGPASSWORD: ${APP_PASSWORD:?}
+    PGHOST: db
+    FC_SECRET: ${FC_SECRET:?}
+    FC_ENV: ${FC_ENV:-dev}
+    FC_LOCAL_HTTP: ${FC_LOCAL_HTTP:-1}
+    FC_HOSTS: ${FC_HOSTS:-localhost}
+    FC_ORIGIN: ${FC_ORIGIN:-http://localhost:3200}
+    FC_MAIL: mail
+    FC_AV: antivirus
+    FC_SIM: http://simulator:3190
+    FC_ACK_SIM: ${FC_ACK_SIM:-0}
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+  volumes:
+    - files:/app/private
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: [/tmp]
+  networks: [private]
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: owner
+      POSTGRES_PASSWORD: ${OWNER_PASSWORD:?}
+      POSTGRES_DB: fc
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U owner -d fc"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+    networks: [private]
+    restart: unless-stopped
+  migrate:
+    <<: *server
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      <<: *env
+      PGUSER: owner
+      PGPASSWORD: ${OWNER_PASSWORD:?}
+      APP_PASSWORD: ${APP_PASSWORD:?}
+    command: ["sh","-ec","python manage.py migrate --noinput && python ../deploy/grants.py"]
+  web:
+    <<: *server
+    ports: ["127.0.0.1:${FC_PORT:-3200}:3100"]
+    networks: [private,front]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:3100/ready',headers={'X-Forwarded-Proto':'https'}))"]
+      interval: 10s
+      timeout: 6s
+      retries: 8
+  worker:
+    <<: *server
+    command: ["python","manage.py","worker"]
+    healthcheck:
+      test: ["CMD","python","-c","import os,time;assert time.time()-os.stat('/tmp/heartbeat').st_mtime<180"]
+      interval: 30s
+      timeout: 4s
+      start_period: 90s
+  simulator:
+    image: tedo-system:1.0.1
+    command: ["python","simulator.py"]
+    environment: {SIM_BIND: "0.0.0.0"}
+    networks: [private]
+    restart: unless-stopped
+  mail:
+    image: axllent/mailpit:latest
+    networks: [private]
+    restart: unless-stopped
+  antivirus:
+    image: clamav/clamav:stable
+    environment: {CLAMAV_NO_FRESHCLAMD: "true"}
+    networks: [private]
+    restart: unless-stopped
+  demo:
+    <<: *server
+    profiles: [seed]
+    restart: "no"
+    command: ["python","manage.py","demo"]
+    environment:
+      <<: *env
+      FC_ALLOW_SEED: "1"
+      FC_KEYS: /app/keys/accounts.json
+    volumes: ["keys:/app/keys"]
+networks:
+  private: {internal: true}
+  front: {}
+volumes:
+  database:
+  files:
+  keys:
