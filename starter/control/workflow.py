@@ -21,7 +21,7 @@ def scope(m):
     allowed=Q(assignments__member=m,assignments__role=m.role)
     for project,principal in delegates(m).values_list('project','principal'):
         allowed |= Q(project_id=project,assignments__member_id=principal,assignments__role=m.role)
-    q=base.filter(pk__in=Assignment.objects.filter(role=m.role).values('case')).filter(allowed)
+    q=base.filter(allowed)
     if m.role=='bank': q=q.exclude(publication={}).exclude(stage='hold')
     if m.role=='director': q=q.filter(appealed=True)
     if m.role!='initiator': q=q.exclude(stage__in=['draft','routing'])

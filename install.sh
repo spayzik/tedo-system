@@ -27,6 +27,7 @@ docker compose exec -T web python ../deploy/smoke.py
 if [ "${1:-}" = --demo ]; then
   if docker compose exec -T web python manage.py shell -c 'from django.contrib.auth.models import User;import sys;sys.exit(10 if User.objects.exists() else 0)' ; then
     docker compose run --rm --no-deps -T demo
+    docker compose run --rm --no-deps -T demo python ../deploy/check_demo.py
   else
     rc=$?
     [ "$rc" -eq 10 ] || exit "$rc"

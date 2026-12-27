@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {Alert,Button,Checkbox,Input,Select,Tabs,Tag,Popconfirm,Modal} from 'antd'
 import {ArrowRight,ChevronRight,RefreshCw,MailPlus,FileCheck2,Activity,Shuffle,FolderKey} from 'lucide-react'
-import {api,type Obj,type User,type Open,roles,orgs,actions,stages,money,date,initials,State,Field,useJob,checks,Loading,EmptyData} from './kit'
+import {Day,api,type Obj,type User,type Open,roles,orgs,actions,stages,money,date,initials,State,Field,useJob,checks,Loading,EmptyData} from './kit'
 const systems:Obj={erp:'1С:ERP',uh:'1С:УХ',erp_uh:'1С:ERP Управление холдингом',do:'1С:Документооборот',diadoc:'Диадок'}
 const names:Obj={risk:'С остаточными рисками',high:'С существенными рисками',reject:'Отказы',defer:'Переносы',finished:'Завершённые решения',pending:'Открытые заявки',removed:'Полное или частичное снятие',check:'Замечания',dept:'Подразделение',late:'Просрочки',month:'Снятие по месяцу регистрации'}
 const keys:Obj={number:'Номер',party_id:'Контрагент',party_name:'Наименование',initiator_id:'Инициатор',purpose:'Назначение',planned_on:'План',registry_on:'В реестре',amount_kopecks:'Сумма',currency:'Валюта',status:'Оплата',need:'Потребность',unit:'Единицы',volume:'Закупка',item_id:'Позиция',as_of:'Состояние на',doc_id:'Документ',version:'Версия',title:'Название',state:'Документооборот',box:'Ящик',message:'Сообщение',request:'Заявка',document:'Документ',payment:'Оплата',context:'Потребность',reserve:'Резерв',paid_on:'Дата оплаты',contract:'Договор',category:'Статья ДДС',approval:'Согласование',department:'Подразделение',order:'Заказ',customer:'Клиент',payer:'Плательщик',invoice:'Счёт',item:'Наименование',stock:'Остаток',priority:'Приоритет'}
@@ -17,7 +17,7 @@ export function Additional({u,view,go,open,count,reload}:{u:User;view:string;go:
  useEffect(()=>{set(undefined);change({});show('first');notify('');job.run(()=>load())},[view,count])
  const run=(op:string,more:Obj={})=>job.run(()=>load({...p,op,...more}))
  const edit=(k:string,v:any)=>{change(prev=>({...prev,[k]:v}));notify('')}
- const field=(k:string,label:string,type='text',fallback:any='')=><Field label={label}><Input type={type} value={p[k]??fallback} onChange={e=>edit(k,e.target.value)}/></Field>
+ const field=(k:string,label:string,type='text',fallback:any='')=><Field label={label}>{type==="date"?<Day label={label} value={p[k]} onChange={v=>edit(k,v)}/>:<Input type={type} value={p[k]??fallback} onChange={e=>edit(k,e.target.value)}/>}</Field>
  const select=(k:string,label:string,options:Obj[],fallback?:any)=><Field label={label}><Select showSearch optionFilterProp="label" placeholder="Выберите" value={p[k]??fallback} options={options} onChange={v=>edit(k,v)}/></Field>
  const button=(label:string,op:string,disabled=false,extra:Obj={})=><Button type="primary" loading={job.busy} disabled={disabled} onClick={()=>run(op,extra)}>{label}</Button>
  function section(d:Obj){
